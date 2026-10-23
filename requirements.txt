@@ -1,0 +1,8 @@
+﻿# Core runtime dependencies for NumPy-based optimisation and analysis
+numpy==2.5.4
+scipy==1.18.1
+pandas==3.0.6
+matplotlib==3.11.2
+PyYAML==6.0.3
+
+# For Qiskit circuit construction and validation, use requirements-qiskit-lock.txt

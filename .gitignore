@@ -1,0 +1,69 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+
+# Environments and credentials
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Local datasets: all CSVs in data are local-only, including generated synthetic demo data
+data/*.csv
+
+# Generated results, figures, tables, circuits and logs
+outputs/
+outputs_demo/
+outputs_*/
+figures/
+circuits/
+logs/
+*.log
+
+# Generated manuscript/deliverables
+manuscript/
+Manuscript_final_revised.*
+Figures_final_revised/
+*.qpy
+*.qasm
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Additional protection: keep data and research deliverables out of Git
+**/*.csv
+**/*.tsv
+**/*.xlsx
+**/*.xls
+**/*.parquet
+**/*.npy
+**/*.npz
+**/*.pkl
+**/*.pickle
+**/*.joblib
+**/*.db
+**/*.sqlite
+**/*.mat
+**/*.zip
+**/*.7z
+**/*.rar
+**/*.pdf
+**/*.docx
+**/*.pptx
+**/.env
+**/.env.*
+
+env/
+
+
+# Local Python environments and caches
+.venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/

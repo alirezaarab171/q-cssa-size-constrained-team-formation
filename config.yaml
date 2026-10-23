@@ -1,0 +1,78 @@
+# Central configuration for the QUBO/QAOA team-selection pipeline.
+# All paths are relative to the folder that contains this file unless absolute.
+data_path: data/SYNTHETIC_demo_questionnaire.csv   # PUBLIC PACKAGE: synthetic demo data; the study data
+                                                   # are restricted (see data/README_DATA.md). Use --data <file>.
+output_dir: outputs_demo     # outputs/ holds the derived study results; runs write here
+
+# Layer labels in the raw CSV `type` column -> short names used everywhere.
+layers:
+  sci: scientific        # "Scientific (educational-research) collaboration"
+  soc: non_scientific    # "Social & cultural interaction" (see data audit)
+
+n_targets: 27             # columns prof1..prof27
+rating_min: 1
+rating_max: 5
+
+K_values: [3, 4, 5, 6, 7, 8, 9, 10]
+strong_thresholds: [4, 5]
+
+# Penalty weight for the size constraint (raw 1-5 scale, c_ij in [2,10]).
+lambda_main: 200.0                  # conservative bound: lambda > 10*(N-1) = 190
+lambda_sensitivity: ["10K+1", "20K"]  # data-independent tight bound and 2x
+# For min-max normalised layers c_ij in [0,2] -> lambda > 2K; we use the same
+# relative factor: lambda_norm = lambda_raw / 5.
+
+combined:
+  alphas: [0.0, 0.25, 0.5, 0.75, 1.0]
+  qaoa_alphas: [0.5]                # QAOA run only for the balanced scenario
+
+master_seed: 20261019
+
+# Sensitivity analysis only (never used to exclude anyone from the primary analysis):
+# a rater is "near-constant" in a layer if the share of rating 1 among the 26 rated colleagues
+# reaches the threshold. Each threshold defines one reduced network; flagged raters are removed
+# from BOTH layers so that the two layers keep the same node set.
+near_constant:
+  share_lowest_thresholds: [0.88, 0.80]
+
+# Network-aware inference for the layer comparison (replaces the naive tie-level Wilcoxon test)
+statistics:
+  bootstrap_replicates: 5000          # vertex (node) bootstrap
+  qap_permutations: 5000              # QAP node-label permutations
+  confidence: 0.95
+
+perturbation:
+  replicates: 100
+  flip_prob: 0.10                   # each rating moved by +/-1 with this prob.
+
+classical:
+  seeds: 20
+  random_samples: 4096              # equal to the QAOA shot budget
+  multistart_greedy_starts: 20
+  sa_iterations: 5000
+  sa_T0: 5.0
+  sa_Tend: 0.01
+  tabu_iterations: 300
+  tabu_tenure: 5
+  ga_population: 40
+  ga_generations: 100
+  ga_mutation: 0.2
+
+qaoa:
+  depths: [1, 2]
+  starts: {1: 6, 2: 6}              # starts per (scenario, K, p, mixer, lambda) in the main runs
+  sensitivity_starts: {1: 3, 2: 3}  # lambda = 10K+1 and combined-scenario runs (supplementary)
+  interp_start_p2: true             # p=2: start 0 = p=1 optimum padded with zeros, start 1 = INTERP (Zhou et al. 2020)
+  shots: 4096
+  optimizer: COBYLA
+  maxiter: {1: 300, 2: 400}         # COBYLA objective-evaluation budget per start (previous version: 50 / 100)
+  rhobeg: 0.5
+  tol: 1.0e-4                       # stopping criterion: trust-region radius < tol, or maxiter reached
+  mixers: [x, xy_ring]              # x = standard RX mixer, xy_ring = extension
+  lambda_qaoa_sensitivity: true     # also run X-mixer QAOA with lambda = 10K+1
+  demo_K: 5
+
+circuits:
+  basis_gates: [rz, sx, x, cx]      # target of the transpiled (gate-level) artefacts; no hardware coupling map
+  optimization_level: 1
+  seed_transpiler: 20261019
